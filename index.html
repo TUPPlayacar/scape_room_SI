@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room: SI S.O.S</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: white; min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; text-align: center; }
+
+        .top-hud {
+            position: fixed; top: 10px; right: 20px;
+            background: rgba(225, 29, 72, 0.2);
+            padding: 10px 20px; border-radius: 12px;
+            border: 1px solid #e11d48; backdrop-filter: blur(10px);
+            font-size: 1.2rem; font-weight: bold; z-index: 1000;
+            display: none; /* Se muestra al iniciar */
+        }
+
+        .header {
+            padding: 40px; background: rgba(255, 255, 255, 0.05);
+            border-radius: 25px; margin-top: 20px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Pantalla de Inicio / Narrativa */
+        #introSection {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 40px; border-radius: 25px; border: 2px solid #00d2ff;
+            text-align: justify; line-height: 1.6;
+        }
+
+        .highlight { color: #00d2ff; font-weight: bold; }
+        .warning-text { color: #ff4b2b; font-weight: bold; text-align: center; display: block; margin: 20px 0; }
+
+        .progress-container {
+            width: 100%; height: 25px; background: #1a1a2e;
+            border-radius: 15px; margin: 20px 0; overflow: hidden;
+            border: 2px solid #302b63; position: relative; display: none;
+        }
+
+        .progress-fill {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            transition: width 0.6s ease;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px; border-radius: 20px;
+            display: none; animation: fadeIn 0.5s ease;
+        }
+
+        .question-card.active { display: block; }
+
+        .option-btn {
+            display: block; width: 100%; padding: 15px;
+            margin: 10px 0; border: none; border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05); color: white;
+            cursor: pointer; font-size: 1.1rem; transition: 0.3s;
+            text-align: left; border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .option-btn:hover { background: rgba(0, 210, 255, 0.2); transform: scale(1.02); }
+
+        .start-btn {
+            display: block; width: 100%; padding: 20px; margin-top: 30px;
+            background: linear-gradient(45deg, #00d2ff, #3a7bd5);
+            color: white; border: none; border-radius: 15px;
+            font-size: 1.5rem; font-weight: bold; cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.4);
+        }
+
+        .final-screen, .treasure-box { display: none; padding: 40px; }
+        
+        .key-input {
+            padding: 15px; font-size: 1.2rem; border-radius: 10px;
+            border: 2px solid #00d2ff; background: #0f0c29; color: white;
+            text-align: center; margin-bottom: 20px; text-transform: uppercase;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="top-hud" id="hud">⏰ TIEMPO: <span id="timer">10:00</span></div>
+
+    <div class="container">
+        
+        <div id="introSection">
+            <h1 style="text-align: center; background: linear-gradient(90deg, #00d2ff, #3a7bd5); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">ESCAPE ROOM: EL NÚCLEO DE LA SABIDURÍA DIGITAL</h1>
+            <p>Ustedes son un equipo de élite de <span class="highlight">Arquitectos de Datos</span> que, tras años infiltrándose en las redes más profundas del ciberespacio, han hallado la entrada al legendario <span class="highlight">Núcleo Central de los Sistemas de Información</span>. Las leyendas cuentan que este servidor no guarda criptomonedas ni secretos militares, sino la <span class="highlight">'Gema de la Inteligencia de Negocios'</span>, un artefacto capaz de transformar cualquier flujo de datos caóticos en el conocimiento más puro y valioso del mundo.</p>
+            
+            <p>Sin embargo, los antiguos ingenieros que diseñaron el núcleo sellaron el firewall con un mecanismo lógico-matemático que solo responde a quienes dominan la estructura, los procesos y la esencia de los SI. Para desbloquear el acceso, deben obtener el <span class="highlight">Certificado de Integridad Total</span> resolviendo los enigmas grabados en las capas de seguridad de la entrada.</p>
+
+            <span class="warning-text">⚠️ ¡EL SISTEMA DETECTARÁ LA INTRUSIÓN! El firewall se cerrará definitivamente en 10 minutos, borrando toda la información para siempre. ⚠️</span>
+
+            <button class="start-btn" onclick="startAdventure()">🚀 ¡COMENZAR LA AVENTURA!</button>
+        </div>
+
+        <div class="header" id="gameHeader" style="display:none;">
+            <h1 id="titleHeader">Procesando Capas de Datos...</h1>
+            <div class="progress-container" id="pContainer" style="display:block;">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="question-card" id="q1">
+            <h2>💾 Capa 1: El Concepto</h2>
+            <p>¿Qué es un Sistema de Información?</p>
+            <button class="option-btn" onclick="process(1, 2, true)">A) Un grupo de hardware sin conexión.</button>
+            <button class="option-btn" onclick="process(1, 2, false)">B) Conjunto de elementos para administrar datos y cubrir un objetivo.</button>
+            <button class="option-btn" onclick="process(1, 2, true)">C) Solo una base de datos de clientes.</button>
+        </div>
+
+        <div class="question-card" id="q2">
+            <h2>👥 Capa 2: Recursos</h2>
+            <p>¿Cuál es el componente de un SI que incluye a los usuarios y especialistas?</p>
+            <button class="option-btn" onclick="process(2, 3, false)">A) Personas / Recurso Humano.</button>
+            <button class="option-btn" onclick="process(2, 3, true)">B) Telecomunicaciones.</button>
+            <button class="option-btn" onclick="process(2, 3, true)">C) Procesos.</button>
+        </div>
+
+        <div class="question-card" id="q3">
+            <h2>⚙️ Capa 3: Evolución</h2>
+            <p>La característica que permite al sistema crecer o modificarse según el mercado es:</p>
+            <button class="option-btn" onclick="process(3, 4, true)">A) Automatización.</button>
+            <button class="option-btn" onclick="process(3, 4, false)">B) Adaptabilidad.</button>
+            <button class="option-btn" onclick="process(3, 4, true)">C) Centralización.</button>
+        </div>
+
+        <div class="question-card" id="q4">
+            <h2>🔒 Capa 4: El Firewall</h2>
+            <p>Garantizar que solo personas autorizadas vean los datos se refiere a:</p>
+            <button class="option-btn" onclick="process(4, 5, true)">A) Disponibilidad.</button>
+            <button class="option-btn" onclick="process(4, 5, true)">B) Integración.</button>
+            <button class="option-btn" onclick="process(4, 5, false)">C) Seguridad y Privacidad.</button>
+        </div>
+
+        <div class="question-card" id="q5">
+            <h2>🔄 Capa 5: Transformación</h2>
+            <p>¿Cuál es el proceso de convertir datos brutos en información útil?</p>
+            <button class="option-btn" onclick="process(5, 6, false)">A) Procesamiento.</button>
+            <button class="option-btn" onclick="process(5, 6, true)">B) Entrada de datos.</button>
+            <button class="option-btn" onclick="process(5, 6, true)">C) Almacenamiento.</button>
+        </div>
+
+        <div class="question-card" id="q6">
+            <h2>🏢 Capa 6: Integración Global</h2>
+            <p>¿Qué sistema integra procesos de finanzas, ventas y recursos humanos en uno solo?</p>
+            <button class="option-btn" onclick="process(6, 7, false)">A) ERP (Enterprise Resource Planning).</button>
+            <button class="option-btn" onclick="process(6, 7, true)">B) CRM (Customer Relationship Management).</button>
+            <button class="option-btn" onclick="process(6, 7, true)">C) SCM (Supply Chain Management).</button>
+        </div>
+
+        <div class="question-card" id="q7">
+            <h2>📈 Capa 7: Estrategia</h2>
+            <p>Los sistemas que apoyan la toma de decisiones estratégicas se llaman:</p>
+            <button class="option-btn" onclick="process(7, 8, true)">A) Sistemas Transaccionales.</button>
+            <button class="option-btn" onclick="process(7, 8, false)">B) DSS (Decision Support Systems).</button>
+            <button class="option-btn" onclick="process(7, 8, true)">C) Sistemas de Correo.</button>
+        </div>
+
+        <div class="question-card" id="q8">
+            <h2>⚡ Capa 8: El Origen</h2>
+            <p>¿Cuál es la primera etapa del ciclo de vida de un sistema?</p>
+            <button class="option-btn" onclick="process(8, 'end', false)">A) Análisis de requisitos / Planificación.</button>
+            <button class="option-btn" onclick="process(8, 'end', true)">B) Mantenimiento.</button>
+            <button class="option-btn" onclick="process(8, 'end', true)">C) Instalación.</button>
+        </div>
+
+        <div class="final-screen" id="finalScreen">
+            <h2>🏁 TERMINAL CENTRAL ALCANZADA</h2>
+            <p>El núcleo está a un paso de abrirse. Ingresa la clave de encriptación que ha generado el sistema:</p>
+            <div style="font-size: 2.5rem; color: #00d2ff; margin: 20px 0; font-family: monospace; letter-spacing: 5px;">DATA-SI-2024</div>
+            <input type="text" id="finalKey" class="key-input" placeholder="INGRESA CLAVE">
+            <br>
+            <button class="option-btn" style="text-align:center; background: #3a7bd5;" onclick="unlockTreasure()">DESBLOQUEAR GEMA DE LA SABIDURÍA</button>
+        </div>
+
+        <div class="treasure-box" id="treasureBox">
+            <h1 id="treasureEmoji" style="font-size: 6rem;">💎</h1>
+            <h2 id="treasureTitle">GEMA DE ORO</h2>
+            <p>Puntaje de Integridad: <span id="finalScoreDisplay" style="font-size: 2rem; color: #00d2ff;">0</span> pts</p>
+            <p id="treasureDesc">Has salvado el conocimiento. El sistema es ahora estable bajo tu mando.</p>
+            <button class="option-btn" style="text-align:center" onclick="location.reload()">REINICIAR PROTOCOLO</button>
+        </div>
+
+    </div>
+
+    <script>
+        let penaltyCount = 0;
+        let timeLeft = 600; // 10 Minutos
+        let timerStarted = false;
+
+        function startAdventure() {
+            document.getElementById('introSection').style.display = 'none';
+            document.getElementById('hud').style.display = 'block';
+            document.getElementById('gameHeader').style.display = 'block';
+            document.getElementById('q1').classList.add('active');
+            
+            // Iniciar cronómetro de 10 min
+            const timerInterval = setInterval(() => {
+                timeLeft--;
+                let m = Math.floor(timeLeft / 60);
+                let s = timeLeft % 60;
+                document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("🚨 CRÍTICO: Firewall cerrado. Datos borrados.");
+                    location.reload();
+                }
+            }, 1000);
+        }
+
+        function process(current, next, isWrong) {
+            if(isWrong) {
+                penaltyCount++;
+                alert("⚠️ ADVERTENCIA: Error detectado. La integridad del puntaje final está disminuyendo.");
+                return;
+            }
+            
+            let progress = (current / 8) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById(`q${current}`).classList.remove('active');
+            
+            if(next === 'end') {
+                document.getElementById('gameHeader').style.display = 'none';
+                document.getElementById('finalScreen').style.display = 'block';
+            } else {
+                document.getElementById(`q${next}`).classList.add('active');
+            }
+        }
+
+        function unlockTreasure() {
+            const key = document.getElementById('finalKey').value.toUpperCase();
+            if(key === "DATA-SI-2024") {
+                let finalScore = 100 - (penaltyCount * 7); 
+                if(finalScore < 0) finalScore = 0;
+
+                document.getElementById('finalScreen').style.display = 'none';
+                document.getElementById('treasureBox').style.display = 'block';
+                document.getElementById('finalScoreDisplay').innerText = Math.round(finalScore);
+
+                if(finalScore >= 90) {
+                    document.getElementById('treasureEmoji').innerText = "🏆";
+                    document.getElementById('treasureTitle').innerText = "GEMA DE ORO";
+                } else if(finalScore >= 60) {
+                    document.getElementById('treasureEmoji').innerText = "🥈";
+                    document.getElementById('treasureTitle').innerText = "GEMA DE PLATA";
+                } else {
+                    document.getElementById('treasureEmoji').innerText = "🥉";
+                    document.getElementById('treasureTitle').innerText = "GEMA DE BRONCE";
+                }
+            } else {
+                alert("🔑 CLAVE RECHAZADA. Revisa los protocolos.");
+            }
+        }
+    </script>
+</body>
+</html>
